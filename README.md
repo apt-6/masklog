@@ -47,6 +47,42 @@ tokens, email addresses, phone numbers and internal IPs quietly pile up.
 Detection is intentionally conservative: `masklog` would rather miss an edge case
 than mangle a file.
 
+## Custom rules
+
+Add your own detectors for internal formats (employee IDs, internal hostnames,
+ticket numbers) with a `masklog.toml` or `.masklog.yml` file in the directory
+you run `masklog` from. Custom rules run alongside the built-in ones, and
+`masklog labels` lists them too.
+
+```toml
+# masklog.toml
+[[rules]]
+label = "EMPLOYEE_ID"
+pattern = "EMP-\\d{6}"
+
+[[rules]]
+label = "INTERNAL_HOST"
+pattern = "internal-([a-z0-9-]+)\\.example\\.com"
+group = 1
+```
+
+```yaml
+# .masklog.yml
+rules:
+  - label: EMPLOYEE_ID
+    pattern: 'EMP-\d{6}'
+```
+
+Each rule needs a `label` and a `pattern` (a regular expression). The optional
+`group` picks which capture group is reported (default `0`, the whole match).
+Rules are validated before any scan runs: labels must be uppercase identifiers
+like `EMPLOYEE_ID`, must not repeat a built-in label, patterns must be valid
+regular expressions, and `group` must exist in the pattern. An invalid config
+stops the command with an error instead of silently scanning with fewer rules.
+
+Notes: `masklog.toml` needs Python 3.11+ (it uses `tomllib`) or the `tomli`
+package on older Pythons; `.masklog.yml` needs `PyYAML`.
+
 ## Install
 
 ```bash

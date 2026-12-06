@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import Iterable, List
 
 from . import __version__
-from .detectors import RULES, Finding, detect
+from .config import ConfigError, load_all_rules
+from .detectors import Finding, detect
 from .redactor import redact
 
 #: Directories that never contain useful application logs. Scanning them only
@@ -79,7 +80,7 @@ def _finding_json(text: str, finding: Finding) -> dict:
 
 
 def _labels(args: argparse.Namespace) -> int:
-    for rule in sorted(RULES, key=lambda item: item.label):
+    for rule in sorted(args.rules, key=lambda item: item.label):
         print(rule.label)
     return 0
 
@@ -90,7 +91,7 @@ def _scan(args: argparse.Namespace) -> int:
     counts = {}
     for path in _iter_files(args.paths):
         text = _read(path)
-        findings = _select(detect(text), args)
+        findings = _select(detect(text, args.rules), args)
         if not findings:
             continue
         total += len(findings)
@@ -135,7 +136,7 @@ def _redact(args: argparse.Namespace) -> int:
 
     for path in targets:
         text = _read(path)
-        findings = _select(detect(text), args)
+        findings = _select(detect(text, args.rules), args)
         if not findings:
             if not args.quiet:
                 print(f"{path}: clean", file=sys.stderr)
@@ -239,6 +240,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: List[str] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    try:
+        args.rules = load_all_rules()
+    except ConfigError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     try:
         return args.func(args)
     except OSError as exc:

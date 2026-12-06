@@ -11,6 +11,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `--only` and `--exclude` label filters for `scan` and `redact`.
 - `labels` subcommand to list supported detector labels.
 - `--stats` per-label summary for `scan`.
+- User-defined detection rules via `masklog.toml` or `.masklog.yml` in the
+  current directory (labels and patterns are validated before scanning).
 
 ### Fixed
 

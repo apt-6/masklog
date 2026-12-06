@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Callable, Optional
+from typing import Callable, Iterable, Optional
 
 
 @dataclass(frozen=True)
@@ -95,14 +95,17 @@ RULES = (
 )
 
 
-def detect(text: str) -> list:
+def detect(text: str, rules: "Iterable[Rule]" = None) -> list:
     """Return non-overlapping findings, ordered by position.
 
     When two rules match the same span the longer (more specific) one wins.
+    *rules* defaults to the built-in :data:`RULES`; pass a larger tuple
+    (for example from :func:`masklog.config.load_all_rules`) to include
+    user-defined rules.
     """
 
     candidates = []
-    for rule in RULES:
+    for rule in RULES if rules is None else rules:
         for match in rule.pattern.finditer(text):
             if rule.validate is not None and not rule.validate(match):
                 continue

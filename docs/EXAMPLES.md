@@ -24,6 +24,20 @@ Directory walks skip `.git`, `node_modules`, virtualenvs and build output.
 masklog scan deploy.log --only AWS_ACCESS_KEY --only GITHUB_TOKEN --only JWT
 ```
 
+## Detect your own formats
+
+```toml
+# masklog.toml, in the directory you run masklog from
+[[rules]]
+label = "EMPLOYEE_ID"
+pattern = "EMP-\\d{6}"
+```
+
+```bash
+masklog scan app.log --only EMPLOYEE_ID
+masklog labels   # lists EMPLOYEE_ID alongside the built-in labels
+```
+
 ## Ignore noisy detectors
 
 ```bash
